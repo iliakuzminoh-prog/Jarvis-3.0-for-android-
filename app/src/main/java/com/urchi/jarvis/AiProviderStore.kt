@@ -38,6 +38,21 @@ object AiProviderStore {
             .apply()
     }
 
+    /**
+     * Preset for Groq's OpenAI-compatible API. Only the endpoint and model names are stored here.
+     * The API key is never part of this preset: the user enters it in the app's key dialog,
+     * and it is kept in the Android Keystore via JarvisSecretStore.
+     * Model IDs checked against console.groq.com/docs/models on 2026-12-21.
+     */
+    val GROQ_PRESET = AiProviderConfig(
+        name = "Groq",
+        baseUrl = "https://api.groq.com/openai/v1",
+        chatPath = "/chat/completions",
+        model = "llama-3.3-70b-versatile",
+        systemPrompt = "",
+        fastModel = "llama-3.1-8b-instant"
+    )
+
     fun setFastModel(context: Context, model: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("fast_model", model.trim())

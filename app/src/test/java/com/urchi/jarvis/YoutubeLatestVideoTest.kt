@@ -23,6 +23,8 @@ class YoutubeLatestVideoTest {
         </feed>
     """.trimIndent()
 
+    private val sampleId = "UCabcdefghijklmnopqrstuv"
+
     @Test
     fun parseLatestReturnsFirstEntry() {
         assertEquals("AAAAAAAAAAA" to "Newest sample title", YoutubeLatestVideo.parseLatest(sampleFeed))
@@ -34,20 +36,39 @@ class YoutubeLatestVideoTest {
     }
 
     @Test
-    fun aliasesResolveToChannelIdCaseInsensitive() {
-        val id = "UCrpt82vHWIWZSHtNQxncPrg"
-        assertEquals(id, YoutubeLatestVideo.channelIdFor("Edison PTS"))
-        assertEquals(id, YoutubeLatestVideo.channelIdFor("  EDISONPTS "))
-        assertEquals(id, YoutubeLatestVideo.channelIdFor("эд"))
+    fun parseChannelIdFromMetaTag() {
+        val html = """<html><meta itemprop="channelId" content="$sampleId"></html>"""
+        assertEquals(sampleId, YoutubeLatestVideo.parseChannelId(html))
     }
 
     @Test
-    fun unknownNameHasNoChannel() {
-        assertNull(YoutubeLatestVideo.channelIdFor("некий канал"))
+    fun parseChannelIdFromEmbeddedJson() {
+        val html = """<script>var x = {"channelId":"$sampleId","other":1};</script>"""
+        assertEquals(sampleId, YoutubeLatestVideo.parseChannelId(html))
     }
 
     @Test
-    fun urlsAreBuiltFromIds() {
+    fun parseChannelIdReturnsNullWhenMissing() {
+        assertNull(YoutubeLatestVideo.parseChannelId("<html>no channel here</html>"))
+    }
+
+    @Test
+    fun normalizeHandleAcceptsCommonForms() {
+        assertEquals("edisonpts", YoutubeLatestVideo.normalizeHandle("@EdisonPTS"))
+        assertEquals("edisonpts", YoutubeLatestVideo.normalizeHandle("edisonpts"))
+        assertEquals("edisonpts", YoutubeLatestVideo.normalizeHandle("https://www.youtube.com/@edisonpts/videos"))
+    }
+
+    @Test
+    fun normalizeHandleRejectsGarbage() {
+        assertNull(YoutubeLatestVideo.normalizeHandle(""))
+        assertNull(YoutubeLatestVideo.normalizeHandle("@"))
+        assertNull(YoutubeLatestVideo.normalizeHandle("некий канал"))
+    }
+
+    @Test
+    fun urlsAreBuiltFromParts() {
+        assertEquals("https://www.youtube.com/@edisonpts", YoutubeLatestVideo.channelPageUrl("edisonpts"))
         assertEquals(
             "https://www.youtube.com/feeds/videos.xml?channel_id=UCx",
             YoutubeLatestVideo.feedUrl("UCx")

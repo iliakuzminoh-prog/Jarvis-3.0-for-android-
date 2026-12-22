@@ -2898,6 +2898,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val model = field(c.model, "Основная модель (сложные задачи)")
         val fastModel = field(c.fastModel, "Быстрая модель (простые вопросы)")
         val system = field(c.systemPrompt, "Системная инструкция").apply { minLines = 4; gravity = Gravity.TOP }
+        val groqButton = Button(this)
+        groqButton.text = "Заполнить пресет Groq"
+        groqButton.setOnClickListener {
+            val g = AiProviderStore.GROQ_PRESET
+            name.setText(g.name); base.setText(g.baseUrl); path.setText(g.chatPath)
+            model.setText(g.model); fastModel.setText(g.fastModel)
+        }
+        box.addView(groqButton, matchWrap())
         box.addView(name, matchWrap()); box.addView(base, matchWrap()); box.addView(path, matchWrap())
         box.addView(model, matchWrap()); box.addView(fastModel, matchWrap()); box.addView(system, matchWrap())
         box.addView(TextView(this).apply {

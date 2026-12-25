@@ -889,6 +889,20 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             AiOrchestrator.answer(this, original, history) { result ->
                 runOnUiThread {
                     result.onSuccess { answer ->
+                        val action = com.urchi.jarvis.actions.DeviceActionParser.parse(answer)
+                        if (action != null) {
+                            val visible = answer.lines().filterNot { it.trimStart().startsWith("ACTION:") }
+                                .joinToString("\n").trim()
+                            output.text = visible.ifBlank { "Выполняю…" }
+                            com.urchi.jarvis.actions.DeviceActionRunner(this@MainActivity) {
+                                localMusic.playSaved()
+                            }.execute(action) { msg ->
+                                output.text = msg
+                                chats.add(activeChatId, "assistant", msg)
+                                say(msg)
+                            }
+                            return@runOnUiThread
+                        }
                         output.text = answer
                         chats.add(activeChatId, "assistant", answer)
                         say(answer)
